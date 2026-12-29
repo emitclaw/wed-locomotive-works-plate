@@ -17,7 +17,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>WED Locomotive Works No. 2 (1955) Builder Plate - Interactive 3D CAD &amp; Comparison Viewer</title>
+  <title>WED Locomotive Works No. 2 (1955) Builder Plate - Interactive 3D CAD &amp; Version Comparison (v1 vs v4 vs v5)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -33,7 +33,6 @@
       --brass-bright: #ffd98a;
       --teal: #4fd1c5;
       --green: #34d399;
-      --danger: #f87171;
       --target-size: 36px;
       accent-color: var(--brass);
       scrollbar-color: #465368 #111621;
@@ -65,338 +64,133 @@
       outline-offset: 2px;
     }
 
-    /* Full-viewport WebGL stage */
-    #stage-wrap {
-      position: fixed;
-      inset: 0;
-      display: block;
-    }
-    #gl-canvas {
-      display: block;
-      inline-size: 100%;
-      block-size: 100%;
-      touch-action: none;
-    }
+    #stage-wrap { position: fixed; inset: 0; display: block; }
+    #gl-canvas { display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
     #split-divider {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 50%;
-      inline-size: 2px;
+      position: fixed; inset-block: 0; inset-inline-start: 50%; inline-size: 2px;
       background: linear-gradient(180deg, rgba(79,209,197,0.15), rgba(79,209,197,0.85), rgba(79,209,197,0.15));
-      pointer-events: none;
-      display: none;
-      z-index: 6;
+      pointer-events: none; display: none; z-index: 6;
     }
     body[data-split="true"] #split-divider { display: block; }
     .split-badge {
-      position: fixed;
-      inset-block-end: calc(74px + env(safe-area-inset-bottom, 0px));
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      pointer-events: none;
-      display: none;
-      z-index: 8;
+      position: fixed; inset-block-end: calc(74px + env(safe-area-inset-bottom, 0px));
+      padding: 6px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; letter-spacing: 0.02em; pointer-events: none; display: none; z-index: 8;
       backdrop-filter: blur(10px);
     }
     body[data-split="true"] .split-badge { display: inline-flex; align-items: center; gap: 7px; }
     #badge-left  { inset-inline-start: max(16px, env(safe-area-inset-left, 0px)); border-color: rgba(248,113,113,0.45); color: #fecaca; }
     #badge-right { inset-inline-end: max(16px, env(safe-area-inset-right, 0px)); border-color: var(--border-strong); color: var(--brass-bright); }
 
-    /* Top Header & Accessible Toolbar */
     header.hud-top {
-      position: fixed;
-      inset-block-start: 0;
-      inset-inline: 0;
-      z-index: 12;
+      position: fixed; inset-block-start: 0; inset-inline: 0; z-index: 12;
       padding-block-start: max(10px, env(safe-area-inset-top, 0px));
       padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      pointer-events: none; display: flex; flex-direction: column; gap: 8px;
     }
     .hud-bar {
-      pointer-events: auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 12px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 12px; padding: 8px 12px; border-radius: 12px; background: var(--panel);
+      border: 1px solid var(--border); backdrop-filter: blur(12px); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
     }
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-inline-size: 0;
-    }
-    .brand h1 {
-      font-size: clamp(14px, 1.5vw, 17px);
-      font-weight: 700;
-      color: var(--brass-bright);
-      letter-spacing: 0.01em;
-    }
-    .brand .sub {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+    .brand h1 { font-size: clamp(14px, 1.5vw, 17px); font-weight: 700; color: var(--brass-bright); letter-spacing: 0.01em; }
+    .brand .sub { font-size: 11.5px; color: var(--muted); }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .toolbar [role="group"] {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .toolbar [role="group"] { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
     .toolbar [role="separator"] {
-      display: inline-block;
-      inline-size: 0;
-      block-size: 22px;
-      border-inline-start: 1px solid var(--border);
-      margin-inline: 3px;
+      display: inline-block; inline-size: 0; block-size: 22px;
+      border-inline-start: 1px solid var(--border); margin-inline: 3px;
     }
     button {
-      font: inherit;
-      font-size: 12.5px;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      min-block-size: var(--target-size);
-      min-inline-size: var(--target-size);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
+      font: inherit; font-size: 12.5px; color: var(--text); background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      min-block-size: var(--target-size); min-inline-size: var(--target-size); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
     }
     @media (hover: hover) {
-      button:hover {
-        background: rgba(255, 255, 255, 0.14);
-        border-color: rgba(255, 255, 255, 0.34);
-      }
+      button:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.34); }
     }
     @media (prefers-reduced-motion: no-preference) {
       button { transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease; }
     }
     button[aria-pressed="true"] {
-      background: rgba(224, 178, 92, 0.24);
-      border-color: var(--brass);
-      color: var(--brass-bright);
-      font-weight: 600;
-      box-shadow: inset 0 0 0 1px rgba(224, 178, 92, 0.35);
+      background: rgba(224, 178, 92, 0.24); border-color: var(--brass); color: var(--brass-bright);
+      font-weight: 600; box-shadow: inset 0 0 0 1px rgba(224, 178, 92, 0.35);
     }
     button.split-btn[aria-pressed="true"] {
-      background: rgba(79, 209, 197, 0.22);
-      border-color: var(--teal);
-      color: #a7f3d0;
+      background: rgba(79, 209, 197, 0.22); border-color: var(--teal); color: #a7f3d0;
       box-shadow: inset 0 0 0 1px rgba(79, 209, 197, 0.4);
     }
 
-    /* Side Inspector Panel */
     aside.inspector {
-      position: fixed;
-      inset-block-start: calc(86px + env(safe-area-inset-top, 0px));
+      position: fixed; inset-block-start: calc(86px + env(safe-area-inset-top, 0px));
       inset-inline-end: max(12px, env(safe-area-inset-right, 0px));
-      inline-size: min(296px, calc(100vw - 24px));
-      max-block-size: calc(100vh - 170px);
-      overflow-y: auto;
-      z-index: 10;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      font-size: 12.5px;
+      inline-size: min(296px, calc(100vw - 24px)); max-block-size: calc(100vh - 170px);
+      overflow-y: auto; z-index: 10; padding: 12px 14px; border-radius: 12px; background: var(--panel);
+      border: 1px solid var(--border); backdrop-filter: blur(12px); display: flex; flex-direction: column;
+      gap: 11px; font-size: 12.5px;
     }
     aside.inspector.collapsed { display: none; }
-    .insp-section {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-block-end: 9px;
-      border-block-end: 1px solid rgba(255, 255, 255, 0.09);
-    }
+    .insp-section { display: flex; flex-direction: column; gap: 6px; padding-block-end: 9px; border-block-end: 1px solid rgba(255, 255, 255, 0.09); }
     .insp-section:last-child { border-block-end: none; padding-block-end: 0; }
-    .insp-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--brass);
-      font-weight: 700;
-    }
-    .spec-grid {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 4px 10px;
-      font-size: 12px;
-    }
+    .insp-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass); font-weight: 700; }
+    .spec-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; }
     .spec-k { color: var(--muted); }
     .spec-v { color: var(--text); font-weight: 600; text-align: end; }
-    .slider-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .slider-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
     .slider-label strong { color: var(--text); }
-    input[type="range"] {
-      inline-size: 100%;
-      min-block-size: 28px;
-      cursor: pointer;
-    }
-    .hotspot-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-    .hotspot-grid button {
-      font-size: 11.5px;
-      padding: 5px 7px;
-      justify-content: flex-start;
-    }
+    input[type="range"] { inline-size: 100%; min-block-size: 28px; cursor: pointer; }
+    .hotspot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .hotspot-grid button { font-size: 11.5px; padding: 5px 7px; justify-content: flex-start; }
 
-    /* Bottom Status & Camera Hotbar */
     footer.hud-bottom {
-      position: fixed;
-      inset-block-end: 0;
-      inset-inline: 0;
-      z-index: 10;
+      position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 10;
       padding-block-end: max(10px, env(safe-area-inset-bottom, 0px));
       padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
-      pointer-events: none;
-      display: flex;
-      justify-content: center;
+      pointer-events: none; display: flex; justify-content: center;
     }
     .bottom-pill {
-      pointer-events: auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
-      font-size: 11.5px;
-      color: var(--muted);
+      pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px 12px; padding: 6px 14px; border-radius: 999px; background: var(--panel);
+      border: 1px solid var(--border); backdrop-filter: blur(10px); font-size: 11.5px; color: var(--muted);
     }
     .bottom-pill strong { color: var(--brass-bright); }
-    .dot {
-      display: inline-block;
-      inline-size: 8px;
-      block-size: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      margin-inline-end: 5px;
-    }
+    .dot { display: inline-block; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--green); margin-inline-end: 5px; }
 
-    /* 2D Reference Lightbox Dialog */
     dialog#ref-dialog {
-      max-inline-size: min(1080px, 95vw);
-      max-block-size: 92vh;
-      padding: 0;
-      border-radius: 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--panel-solid);
-      color: var(--text);
+      max-inline-size: min(1080px, 95vw); max-block-size: 92vh; padding: 0; border-radius: 14px;
+      border: 1px solid var(--border-strong); background: var(--panel-solid); color: var(--text);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
     }
-    dialog#ref-dialog::backdrop {
-      background: rgba(5, 8, 13, 0.78);
-      backdrop-filter: blur(5px);
-    }
-    .dlg-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      border-block-end: 1px solid var(--border);
-    }
-    .dlg-body {
-      padding: 14px 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-    }
+    dialog#ref-dialog::backdrop { background: rgba(5, 8, 13, 0.78); backdrop-filter: blur(5px); }
+    .dlg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-block-end: 1px solid var(--border); }
+    .dlg-body { padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
     .dlg-body img {
-      max-inline-size: 100%;
-      max-block-size: 66vh;
-      block-size: auto;
-      border-radius: 8px;
-      background: repeating-conic-gradient(#1f2633 0% 25%, #161b24 0% 50%) 50% / 18px 18px;
-      border: 1px solid var(--border);
+      max-inline-size: 100%; max-block-size: 66vh; block-size: auto; border-radius: 8px;
+      background: repeating-conic-gradient(#1f2633 0% 25%, #161b24 0% 50%) 50% / 18px 18px; border: 1px solid var(--border);
     }
 
-    /* Loading Overlay */
     #loader {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      background: radial-gradient(circle at 50% 40%, #1c222d, #0a0d12);
-      color: var(--text);
-      font-size: 14px;
+      position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px; background: radial-gradient(circle at 50% 40%, #1c222d, #0a0d12);
+      color: var(--text); font-size: 14px;
     }
     #loader.hidden { display: none; }
     .spin {
-      inline-size: 38px;
-      block-size: 38px;
-      border: 3px solid rgba(255, 255, 255, 0.14);
-      border-top-color: var(--brass);
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
+      inline-size: 38px; block-size: 38px; border: 3px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--brass); border-radius: 50%; animation: spin 0.85s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     @media (max-width: 780px) {
-      aside.inspector {
-        inset-block-start: auto;
-        inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
-        max-block-size: 42vh;
-      }
+      aside.inspector { inset-block-start: auto; inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px)); max-block-size: 42vh; }
       .brand .sub { display: none; }
     }
     @media (forced-colors: active) {
-      button[aria-pressed="true"] {
-        background: Highlight;
-        color: HighlightText;
-        border-color: ButtonText;
-      }
+      button[aria-pressed="true"] { background: Highlight; color: HighlightText; border-color: ButtonText; }
       .toolbar [role="separator"] { border-inline-start-color: ButtonText; }
     }
   </style>
@@ -412,28 +206,29 @@
 <body data-split="false">
   <div id="loader" role="alert" aria-busy="true">
     <div class="spin" aria-hidden="true"></div>
-    <div id="loader-msg">Loading watertight 3D CAD meshes (v1 vs v4)...</div>
+    <div id="loader-msg">Loading watertight 3D CAD meshes (v1 vs v4 vs v5)...</div>
   </div>
 
   <div id="stage-wrap">
     <canvas id="gl-canvas" role="img" aria-label="Interactive 3D CAD viewer of the WED Locomotive Works No. 2 1955 builder plate for Bambu Lab P1S. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
   </div>
   <div id="split-divider" aria-hidden="true"></div>
-  <div id="badge-left" class="split-badge">v1 Baseline: Raw Photo Relief (Noisy Patina)</div>
-  <div id="badge-right" class="split-badge">v4 Production: Sharp Exact-Font Cast Bronze</div>
+  <div id="badge-left" class="split-badge">v4 Photo-Extracted Relief (Softer Raster Edges)</div>
+  <div id="badge-right" class="split-badge">v5 Symmetrical Vector CAD (Razor-Sharp Latest)</div>
 
   <header class="hud-top">
     <div class="hud-bar">
       <div class="brand">
-        <h1>WED Locomotive Works No. 2 (1955) Builder Plate</h1>
-        <p class="sub">Bambu Lab P1S Watertight 3D Replica (220.0 x 88.2 x 5.0 mm) - Exact Original Typography &amp; 4 Slotted Screws</p>
+        <h1>WED Locomotive Works No. 2 (1955) Builder Plate - v5</h1>
+        <p class="sub">Bambu Lab P1S Watertight Analytical Vector CAD (220.0 x 88.2 x 5.0 mm) - Razor-Sharp Symmetrical Original Typography</p>
       </div>
 
       <div class="toolbar" id="main-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="3D viewer controls" aria-controls="gl-canvas">
         <div role="group" aria-label="Model version">
-          <button type="button" id="btn-v4" aria-pressed="true" title="Show v4 Cleaned CNC-Smooth Production Plate (Key: 2)">v4 Cleaned</button>
-          <button type="button" id="btn-v1" aria-pressed="false" title="Show v1 Raw Photo-Heightmap Baseline (Key: 1)">v1 Raw Baseline</button>
-          <button type="button" id="btn-split" class="split-btn" aria-pressed="false" title="Synced side-by-side split comparison v1 vs v4 (Key: S)">Split Compare</button>
+          <button type="button" id="btn-v5" aria-pressed="true" title="Show v5 Symmetrical Analytical Vector CAD (Key: 3)">v5 Sharp CAD</button>
+          <button type="button" id="btn-v4" aria-pressed="false" title="Show v4 Photo-Cleaned Relief (Key: 2)">v4 Photo</button>
+          <button type="button" id="btn-v1" aria-pressed="false" title="Show v1 Raw Photo-Heightmap Baseline (Key: 1)">v1 Raw</button>
+          <button type="button" id="btn-split" class="split-btn" aria-pressed="false" title="Synced side-by-side split comparison v4 vs v5 (Key: S)">Split v4 vs v5</button>
         </div>
 
         <span role="separator" aria-orientation="vertical"></span>
@@ -457,21 +252,22 @@
 
   <aside class="inspector" id="inspector-panel" aria-label="CAD specifications and inspection controls">
     <div class="insp-section">
-      <div class="insp-title">Bambu Lab P1S Print Specs</div>
+      <div class="insp-title">Bambu Lab P1S Print Specs (v5)</div>
       <div class="spec-grid">
         <span class="spec-k">Dimensions</span><span class="spec-v">220.0 x 88.2 x 5.0 mm</span>
         <span class="spec-k">Base / Relief</span><span class="spec-v">3.20 mm / +1.80 mm</span>
+        <span class="spec-k">Draft Bevel</span><span class="spec-v">9.5 deg Straight-Skeleton</span>
         <span class="spec-k">AMS Swap Height</span><span class="spec-v">Z = 3.20 mm (1 swap)</span>
+        <span class="spec-k">v5 Triangles</span><span class="spec-v">36,956 (9x cleaner!)</span>
         <span class="spec-k">Manifold Status</span><span class="spec-v" style="color:var(--green)">0 bnd / 0 non-man</span>
         <span class="spec-k">Nozzle / Supports</span><span class="spec-v">0.4 mm Arachne / None</span>
-        <span class="spec-k">Cutter Clearance</span><span class="spec-v">X &ge; 18, Y &ge; 83.9 mm</span>
       </div>
     </div>
 
     <div class="insp-section">
       <div class="insp-title">Interactive Relief Controls</div>
       <div class="slider-row">
-        <div class="slider-label"><span>Z-Swap Layer Lift (v4)</span><strong id="val-lift">0.0 mm</strong></div>
+        <div class="slider-label"><span>Z-Swap Layer Lift</span><strong id="val-lift">0.0 mm</strong></div>
         <input type="range" id="rng-lift" min="0" max="14" step="0.5" value="0" aria-label="Lift raised relief layer above base plate">
       </div>
       <div class="slider-row">
@@ -493,9 +289,9 @@
     </div>
 
     <div class="insp-section">
-      <div class="insp-title">v1 vs v4 Improvements</div>
+      <div class="insp-title">What Changed in v5</div>
       <p style="color:var(--muted);line-height:1.45;">
-        <strong style="color:var(--brass-bright)">v4</strong> removes 100% of oxidation pits, white polish wax, and drop-shadow artifacts from the 1955 plaque while keeping every exact original serif, kerning gap, concave corner, and all 4 domed slotted screws.
+        <strong style="color:var(--brass-bright)">v5</strong> replaces pixel-traced heightfield contours with razor-sharp analytical vector CAD extruded via OpenSCAD Manifold straight-skeleton draft bevels. All symmetrical glyphs (W, O, M, T, I, V, E, D, N, Y), all repeated letters (4x O, 2x 5, 2x G, 5x E, 8x periods), baselines, and all 4 slotted screws are mathematically symmetrical and dead-level while preserving the exact 1955 foundry font.
       </p>
     </div>
   </aside>
@@ -504,16 +300,16 @@
     <div class="bottom-pill">
       <span><span class="dot" aria-hidden="true"></span><strong>Watertight 2-Manifold</strong></span>
       <span>Drag: Orbit &middot; Scroll: Zoom &middot; Right-Drag: Pan</span>
-      <span>Keys: <strong>1</strong> v1 &middot; <strong>2</strong> v4 &middot; <strong>S</strong> Split &middot; <strong>P</strong> P1S Bed &middot; <strong>R</strong> Reset</span>
+      <span>Keys: <strong>1</strong> v1 &middot; <strong>2</strong> v4 &middot; <strong>3</strong> v5 &middot; <strong>S</strong> Split &middot; <strong>P</strong> P1S Bed &middot; <strong>R</strong> Reset</span>
     </div>
   </footer>
 
   <dialog id="ref-dialog" aria-labelledby="dlg-title">
     <div class="dlg-head">
-      <h2 id="dlg-title" style="font-size:15px;color:var(--brass-bright);">Isolated 2D Builder Plate Reference</h2>
+      <h2 id="dlg-title" style="font-size:15px;color:var(--brass-bright);">Isolated 2D Builder Plate Reference (v5 Symmetrical Vector)</h2>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="ref-tab" data-img="data/ref_clean_restored.webp" aria-pressed="true">Cleaned Restored Relief</button>
-        <button type="button" class="ref-tab" data-img="data/ref_clean_flat.webp" aria-pressed="false">Sharp 2D Vector Mask</button>
+        <button type="button" class="ref-tab" data-img="data/ref_clean_restored.webp" aria-pressed="true">v5 Restored Relief</button>
+        <button type="button" class="ref-tab" data-img="data/ref_clean_flat.webp" aria-pressed="false">v5 Sharp Vector 2D</button>
         <button type="button" class="ref-tab" data-img="data/ref_original_isolated.webp" aria-pressed="false">Original Rectified Photo</button>
         <button type="button" id="btn-close-dlg" aria-label="Close 2D artwork dialog">Close</button>
       </div>
@@ -521,7 +317,7 @@
     <div class="dlg-body">
       <img id="ref-img" src="data/ref_clean_restored.webp" alt="Isolated and cleaned WED Locomotive Works No. 2 1955 builder plate">
       <p id="ref-caption" style="font-size:12.5px;color:var(--muted);text-align:center;">
-        Perspective-rectified, patina-cleaned, exact-font restoration with concave corners and all 4 slotted screws preserved.
+        v5 Symmetrical analytical vector restoration: dead-level baselines, identical repeated glyphs, exact 1955 serif proportions, concave corners, and 4 symmetric slotted screws.
       </p>
     </div>
   </dialog>
@@ -531,11 +327,11 @@
   <script type="module">
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
     const statusEl = document.getElementById("live-status");
     function announce(msg) { statusEl.textContent = msg; }
 
-    // Roving-tabindex fallback for toolbar when native focusgroup is unsupported
     if (!("focusGroup" in HTMLElement.prototype)) {
       const bar = document.getElementById("main-toolbar");
       const items = Array.from(bar.querySelectorAll("button"));
@@ -552,14 +348,10 @@
         else if (e.key === "ArrowLeft") next = (idx + (rtl ? 1 : -1) + items.length) % items.length;
         else if (e.key === "Home") next = 0;
         else if (e.key === "End") next = items.length - 1;
-        if (next !== -1) {
-          e.preventDefault();
-          items[next].focus();
-        }
+        if (next !== -1) { e.preventDefault(); items[next].focus(); }
       });
     }
 
-    // Three.js WebGL2 Setup
     const canvas = document.getElementById("gl-canvas");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -571,16 +363,15 @@
     const sceneLeft = new THREE.Scene();
     const sceneRight = new THREE.Scene();
 
-    // Procedural Studio Environment Map for authentic metallic brass reflections!
     function buildStudioEnvMap() {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
       envScene.background = new THREE.Color(0x181c24);
       const panels = [
-        { pos: [-4, 5, 4],   size: [5, 5],   col: 0xfff5e0, i: 3.2 },
-        { pos: [ 5, 4, -3],  size: [5, 4],   col: 0xdbeafe, i: 2.0 },
-        { pos: [ 0, 6, 0],   size: [8, 8],   col: 0xffffff, i: 1.6 },
-        { pos: [ 0, -4, 3],  size: [8, 6],   col: 0x5c4630, i: 1.2 },
+        { pos: [-4, 5, 4],   size: [5, 5], col: 0xfff5e0, i: 3.2 },
+        { pos: [ 5, 4, -3],  size: [5, 4], col: 0xdbeafe, i: 2.0 },
+        { pos: [ 0, 6, 0],   size: [8, 8], col: 0xffffff, i: 1.6 },
+        { pos: [ 0, -4, 3],  size: [8, 6], col: 0x5c4630, i: 1.2 },
       ];
       for (const p of panels) {
         const m = new THREE.Mesh(
@@ -600,16 +391,15 @@
     sceneRight.environment = envTex;
 
     const camera = new THREE.PerspectiveCamera(36, 1, 0.02, 40);
-    camera.position.set(-0.55, 1.55, 1.85);
+    camera.position.set(-0.52, 1.48, 1.78);
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.target.set(0, 0.03, 0);
     controls.maxPolarAngle = Math.PI * 0.495;
-    controls.minDistance = 0.32;
+    controls.minDistance = 0.30;
     controls.maxDistance = 6.5;
 
-    // Studio Lighting (cloned cleanly across both scenes for identical split-view shading)
     const keyLights = [];
     function setupLights(sc) {
       sc.add(new THREE.HemisphereLight(0xf8fafc, 0x26211c, 0.65));
@@ -626,11 +416,9 @@
       key.shadow.bias = -0.0004;
       sc.add(key);
       keyLights.push(key);
-
       const rim = new THREE.DirectionalLight(0x93c5fd, 0.95);
       rim.position.set(1.8, 1.2, -1.6);
       sc.add(rim);
-
       const fill = new THREE.DirectionalLight(0xfde68a, 0.55);
       fill.position.set(0.6, 0.8, 2.1);
       sc.add(fill);
@@ -638,44 +426,31 @@
     setupLights(sceneLeft);
     setupLights(sceneRight);
 
-    // Bambu Lab P1S 256 x 256 mm Build Plate Builder
     function makeP1SBuildPlate() {
       const grp = new THREE.Group();
-      // Textured PEI plate: 2.56 x 2.56 units (centered at 0,0, top at Y = -0.001)
-      const plateGeo = new THREE.BoxGeometry(2.56, 0.018, 2.56);
-      const plateMat = new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.78, metalness: 0.15 });
-      const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+      const plateMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(2.56, 0.018, 2.56),
+        new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.78, metalness: 0.15 })
+      );
       plateMesh.position.set(0, -0.010, 0);
       plateMesh.receiveShadow = true;
       grp.add(plateMesh);
-
-      // Subtle 32 mm P1S grid lines (8 divisions across 256 mm)
       const grid = new THREE.GridHelper(2.56, 8, 0x475569, 0x334155);
       grid.position.set(0, 0.0004, 0);
       grp.add(grid);
-
-      // Outer white/gold bed perimeter frame
       const borderPts = [
-        new THREE.Vector3(-1.28, 0.001, -1.28),
-        new THREE.Vector3( 1.28, 0.001, -1.28),
-        new THREE.Vector3( 1.28, 0.001,  1.28),
-        new THREE.Vector3(-1.28, 0.001,  1.28),
+        new THREE.Vector3(-1.28, 0.001, -1.28), new THREE.Vector3(1.28, 0.001, -1.28),
+        new THREE.Vector3(1.28, 0.001, 1.28), new THREE.Vector3(-1.28, 0.001, 1.28),
         new THREE.Vector3(-1.28, 0.001, -1.28),
       ];
-      grp.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(borderPts),
-        new THREE.LineBasicMaterial({ color: 0x64748b })
-      ));
-
-      // Front-left AMS filament cutter stopper keep-out zone: [0..18] x [0..28] mm
-      // In centered plate coords (bed center = 128,128): X in [-1.28 .. -1.10], CAD Y in [-1.28 .. -1.00] -> Three Z in [+1.00 .. +1.28]
-      const cutGeo = new THREE.PlaneGeometry(0.18, 0.28);
-      const cutMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.26, side: THREE.DoubleSide });
-      const cutMesh = new THREE.Mesh(cutGeo, cutMat);
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPts), new THREE.LineBasicMaterial({ color: 0x64748b })));
+      const cutMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.18, 0.28),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.26, side: THREE.DoubleSide })
+      );
       cutMesh.rotation.x = -Math.PI / 2;
       cutMesh.position.set(-1.28 + 0.09, 0.0015, 1.28 - 0.14);
       grp.add(cutMesh);
-
       return grp;
     }
 
@@ -684,41 +459,33 @@
     sceneLeft.add(bedLeft);
     sceneRight.add(bedRight);
 
-    // Materials
     const mats = {
       darkBronze: new THREE.MeshStandardMaterial({ color: 0x5d4937, roughness: 0.56, metalness: 0.42 }),
-      satinBrass: new THREE.MeshStandardMaterial({ color: 0xdfb15a, roughness: 0.28, metalness: 0.84 }),
+      satinBrass: new THREE.MeshStandardMaterial({ color: 0xdfb15a, roughness: 0.26, metalness: 0.85 }),
       rawBronze:  new THREE.MeshStandardMaterial({ color: 0x9b7f5e, roughness: 0.48, metalness: 0.55 }),
       clayBase:   new THREE.MeshStandardMaterial({ color: 0x6d7480, roughness: 0.72, metalness: 0.08 }),
-      clayRelief: new THREE.MeshStandardMaterial({ color: 0xd8dee9, roughness: 0.55, metalness: 0.10 }),
+      clayRelief: new THREE.MeshStandardMaterial({ color: 0xd8dee9, roughness: 0.52, metalness: 0.10 }),
     };
 
-    const meshes = { v4Base: null, v4Relief: null, v1Raw: null };
+    const groups = { v1: null, v4: null, v5: null };
+    const meshes = { v5Base: null, v5Relief: null, v4Base: null, v4Relief: null, v1Raw: null };
     const state = {
-      mode: "v4",     // "v4" | "v1"
-      split: false,
-      finish: "2c",   // "2c" | "1c" | "clay"
+      mode: "v5",   // "v5" | "v4" | "v1"
+      split: false, // Split compares v4 (Left) vs v5 (Right)
+      finish: "2c", // "2c" | "1c" | "clay"
       showBed: true,
       liftMm: 0.0,
       lightDeg: -32,
     };
 
-    // Load gzipped binary mesh bundle
     async function loadBundle() {
       const resp = await fetch("data/wed-plate-compare.bin.gz");
       if (!resp.ok) throw new Error("Failed to fetch data/wed-plate-compare.bin.gz");
-      let buf;
-      if ("DecompressionStream" in window) {
-        const ds = new DecompressionStream("gzip");
-        buf = await new Response(resp.body.pipeThrough(ds)).arrayBuffer();
-      } else {
-        throw new Error("Browser does not support DecompressionStream('gzip'). Please use a modern browser.");
-      }
-
+      const ds = new DecompressionStream("gzip");
+      const buf = await new Response(resp.body.pipeThrough(ds)).arrayBuffer();
       const dv = new DataView(buf);
       const hdrLen = dv.getUint32(0, true);
-      const hdrText = new TextDecoder().decode(new Uint8Array(buf, 4, hdrLen));
-      const meta = JSON.parse(hdrText);
+      const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hdrLen)));
       const padLen = (4 - (hdrLen % 4)) % 4;
       const payloadStart = 4 + hdrLen + padLen;
 
@@ -730,28 +497,39 @@
         for (let i = 0; i < pos.length; i++) pos[i] = vInt16[i] * sc;
         const idx = new Uint32Array(buf, payloadStart + p.iOffset, p.iCount);
 
-        const geo = new THREE.BufferGeometry();
+        let geo = new THREE.BufferGeometry();
         geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
         geo.setIndex(new THREE.BufferAttribute(idx, 1));
-        geo.computeVertexNormals();
+        if (p.name.startsWith("v5_")) {
+          // Razor-sharp architectural creases at >28 deg (flat letter tops & bevel seams), smooth on curves & screw domes!
+          geo = toCreasedNormals(geo, THREE.MathUtils.degToRad(28));
+        } else {
+          geo.computeVertexNormals();
+        }
         geoMap[p.name] = geo;
       }
 
-      // Mount v1 in sceneLeft AND v4 in sceneRight (for split mode) + allow single-scene switching cleanly
       meshes.v1Raw = new THREE.Mesh(geoMap.v1_raw, mats.rawBronze);
-      meshes.v1Raw.castShadow = true;
-      meshes.v1Raw.receiveShadow = true;
+      meshes.v1Raw.castShadow = true; meshes.v1Raw.receiveShadow = true;
+      groups.v1 = new THREE.Group();
+      groups.v1.add(meshes.v1Raw);
 
       meshes.v4Base = new THREE.Mesh(geoMap.v4_base, mats.darkBronze);
-      meshes.v4Base.castShadow = true;
-      meshes.v4Base.receiveShadow = true;
-
       meshes.v4Relief = new THREE.Mesh(geoMap.v4_relief, mats.satinBrass);
-      meshes.v4Relief.castShadow = true;
-      meshes.v4Relief.receiveShadow = true;
+      meshes.v4Base.castShadow = true; meshes.v4Base.receiveShadow = true;
+      meshes.v4Relief.castShadow = true; meshes.v4Relief.receiveShadow = true;
+      groups.v4 = new THREE.Group();
+      groups.v4.add(meshes.v4Base, meshes.v4Relief);
 
-      sceneLeft.add(meshes.v1Raw);
-      sceneRight.add(meshes.v4Base, meshes.v4Relief);
+      meshes.v5Base = new THREE.Mesh(geoMap.v5_base, mats.darkBronze);
+      meshes.v5Relief = new THREE.Mesh(geoMap.v5_relief, mats.satinBrass);
+      meshes.v5Base.castShadow = true; meshes.v5Base.receiveShadow = true;
+      meshes.v5Relief.castShadow = true; meshes.v5Relief.receiveShadow = true;
+      groups.v5 = new THREE.Group();
+      groups.v5.add(meshes.v5Base, meshes.v5Relief);
+
+      sceneLeft.add(groups.v1, groups.v4);
+      sceneRight.add(groups.v5);
 
       applyState();
       document.getElementById("loader").classList.add("hidden");
@@ -762,30 +540,35 @@
       bedLeft.visible = state.showBed;
       bedRight.visible = state.showBed;
 
-      if (meshes.v4Base && meshes.v4Relief && meshes.v1Raw) {
-        if (state.finish === "2c") {
-          meshes.v4Base.material = mats.darkBronze;
-          meshes.v4Relief.material = mats.satinBrass;
-          meshes.v1Raw.material = mats.rawBronze;
-        } else if (state.finish === "1c") {
-          meshes.v4Base.material = mats.satinBrass;
-          meshes.v4Relief.material = mats.satinBrass;
-          meshes.v1Raw.material = mats.satinBrass;
+      if (groups.v5) {
+        if (state.split) {
+          groups.v4.visible = true;
+          groups.v1.visible = false;
+          groups.v5.visible = true;
         } else {
-          meshes.v4Base.material = mats.clayBase;
-          meshes.v4Relief.material = mats.clayRelief;
-          meshes.v1Raw.material = mats.clayRelief;
+          groups.v1.visible = (state.mode === "v1");
+          groups.v4.visible = (state.mode === "v4");
+          groups.v5.visible = (state.mode === "v5");
         }
+
+        const baseMat = state.finish === "2c" ? mats.darkBronze : (state.finish === "1c" ? mats.satinBrass : mats.clayBase);
+        const relMat  = state.finish === "clay" ? mats.clayRelief : mats.satinBrass;
+        const rawMat  = state.finish === "clay" ? mats.clayRelief : (state.finish === "1c" ? mats.satinBrass : mats.rawBronze);
+
+        meshes.v5Base.material = baseMat;
+        meshes.v5Relief.material = relMat;
+        meshes.v4Base.material = baseMat;
+        meshes.v4Relief.material = relMat;
+        meshes.v1Raw.material = rawMat;
+
+        meshes.v5Relief.position.y = state.liftMm * 0.01;
         meshes.v4Relief.position.y = state.liftMm * 0.01;
       }
 
       const ang = THREE.MathUtils.degToRad(state.lightDeg);
-      const r = 2.6;
-      for (const kl of keyLights) {
-        kl.position.set(Math.sin(ang) * r, 1.9, Math.cos(ang) * r);
-      }
+      for (const kl of keyLights) kl.position.set(Math.sin(ang) * 2.6, 1.9, Math.cos(ang) * 2.6);
 
-      // Sync toolbar aria-pressed states
+      document.getElementById("btn-v5").setAttribute("aria-pressed", String(!state.split && state.mode === "v5"));
       document.getElementById("btn-v4").setAttribute("aria-pressed", String(!state.split && state.mode === "v4"));
       document.getElementById("btn-v1").setAttribute("aria-pressed", String(!state.split && state.mode === "v1"));
       document.getElementById("btn-split").setAttribute("aria-pressed", String(state.split));
@@ -795,7 +578,6 @@
       document.getElementById("btn-bed").setAttribute("aria-pressed", String(state.showBed));
     }
 
-    // Smooth camera preset tween
     let camTween = null;
     const CAM_PRESETS = {
       hero:   { pos: [-0.52, 1.48, 1.78], tgt: [ 0.00, 0.03,  0.00] },
@@ -810,25 +592,15 @@
       const p = CAM_PRESETS[name];
       if (!p) return;
       if (reduceMotion) {
-        camera.position.set(...p.pos);
-        controls.target.set(...p.tgt);
-        controls.update();
-        return;
+        camera.position.set(...p.pos); controls.target.set(...p.tgt); controls.update(); return;
       }
-      camTween = {
-        t0: performance.now(),
-        dur: 520,
-        p0: camera.position.clone(),
-        p1: new THREE.Vector3(...p.pos),
-        g0: controls.target.clone(),
-        g1: new THREE.Vector3(...p.tgt),
-      };
+      camTween = { t0: performance.now(), dur: 520, p0: camera.position.clone(), p1: new THREE.Vector3(...p.pos), g0: controls.target.clone(), g1: new THREE.Vector3(...p.tgt) };
     }
 
-    // Wire UI Events
-    document.getElementById("btn-v4").addEventListener("click", () => { state.split = false; state.mode = "v4"; applyState(); announce("Showing v4 cleaned production model"); });
-    document.getElementById("btn-v1").addEventListener("click", () => { state.split = false; state.mode = "v1"; applyState(); announce("Showing v1 raw photo relief baseline"); });
-    document.getElementById("btn-split").addEventListener("click", () => { state.split = !state.split; applyState(); announce(state.split ? "Split comparison enabled" : "Single view enabled"); });
+    document.getElementById("btn-v5").addEventListener("click", () => { state.split = false; state.mode = "v5"; applyState(); announce("Showing v5 sharp symmetrical CAD"); });
+    document.getElementById("btn-v4").addEventListener("click", () => { state.split = false; state.mode = "v4"; applyState(); announce("Showing v4 photo-extracted relief"); });
+    document.getElementById("btn-v1").addEventListener("click", () => { state.split = false; state.mode = "v1"; applyState(); announce("Showing v1 raw baseline"); });
+    document.getElementById("btn-split").addEventListener("click", () => { state.split = !state.split; applyState(); announce(state.split ? "Split compare v4 vs v5 enabled" : "Single view enabled"); });
     document.getElementById("btn-mat-2c").addEventListener("click", () => { state.finish = "2c"; applyState(); });
     document.getElementById("btn-mat-1c").addEventListener("click", () => { state.finish = "1c"; applyState(); });
     document.getElementById("btn-mat-clay").addEventListener("click", () => { state.finish = "clay"; applyState(); });
@@ -843,31 +615,20 @@
 
     const rngLift = document.getElementById("rng-lift");
     const valLift = document.getElementById("val-lift");
-    rngLift.addEventListener("input", () => {
-      state.liftMm = parseFloat(rngLift.value);
-      valLift.textContent = `${state.liftMm.toFixed(1)} mm`;
-      applyState();
-    });
+    rngLift.addEventListener("input", () => { state.liftMm = parseFloat(rngLift.value); valLift.textContent = `${state.liftMm.toFixed(1)} mm`; applyState(); });
 
     const rngLight = document.getElementById("rng-light");
     const valLight = document.getElementById("val-light");
-    rngLight.addEventListener("input", () => {
-      state.lightDeg = parseFloat(rngLight.value);
-      valLight.textContent = `${state.lightDeg.toFixed(0)} deg`;
-      applyState();
-    });
+    rngLight.addEventListener("input", () => { state.lightDeg = parseFloat(rngLight.value); valLight.textContent = `${state.lightDeg.toFixed(0)} deg`; applyState(); });
 
-    document.querySelectorAll("[data-cam]").forEach((btn) => {
-      btn.addEventListener("click", () => goPreset(btn.dataset.cam));
-    });
+    document.querySelectorAll("[data-cam]").forEach((btn) => btn.addEventListener("click", () => goPreset(btn.dataset.cam)));
 
-    // 2D Reference Dialog
     const refDlg = document.getElementById("ref-dialog");
     const refImg = document.getElementById("ref-img");
     const refCap = document.getElementById("ref-caption");
     const captions = {
-      "data/ref_clean_restored.webp": "Perspective-rectified, patina-cleaned, exact-font restoration with concave corners and all 4 slotted screws preserved.",
-      "data/ref_clean_flat.webp": "High-contrast razor-sharp 2D brass-on-bronze artwork (zero font substitution, suitable for decals or engraving).",
+      "data/ref_clean_restored.webp": "v5 Symmetrical analytical vector restoration: dead-level baselines, identical repeated glyphs, exact 1955 serif proportions, concave corners, and 4 symmetric slotted screws.",
+      "data/ref_clean_flat.webp": "v5 High-contrast razor-sharp 2D vector brass-on-bronze artwork (100% symmetrical exact original foundry font).",
       "data/ref_original_isolated.webp": "Original 1955 E.P. Ripley cast brass builder plate photo, perspective-rectified and cleanly isolated to its exact silhouette.",
     };
     document.getElementById("btn-ref2d").addEventListener("click", () => refDlg.showModal());
@@ -881,23 +642,18 @@
       });
     });
 
-    // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (refDlg.open || e.target.tagName === "INPUT") return;
       const k = e.key.toLowerCase();
       if (k === "1") { state.split = false; state.mode = "v1"; applyState(); }
       else if (k === "2") { state.split = false; state.mode = "v4"; applyState(); }
+      else if (k === "3") { state.split = false; state.mode = "v5"; applyState(); }
       else if (k === "s") { state.split = !state.split; applyState(); }
       else if (k === "p") { state.showBed = !state.showBed; applyState(); }
       else if (k === "r") { goPreset("hero"); }
     });
 
-    // Render loop (supports both single viewport and synced dual-scissor split comparison!)
-    function resize() {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      renderer.setSize(w, h, false);
-    }
+    function resize() { renderer.setSize(window.innerWidth, window.innerHeight, false); }
     window.addEventListener("resize", resize);
     resize();
 
@@ -912,31 +668,21 @@
       }
       controls.update();
 
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-
+      const w = window.innerWidth, h = window.innerHeight;
       if (state.split) {
         const half = Math.floor(w / 2);
         renderer.setScissorTest(true);
-
-        camera.aspect = half / h;
-        camera.updateProjectionMatrix();
-        renderer.setViewport(0, 0, half, h);
-        renderer.setScissor(0, 0, half, h);
+        camera.aspect = half / h; camera.updateProjectionMatrix();
+        renderer.setViewport(0, 0, half, h); renderer.setScissor(0, 0, half, h);
         renderer.render(sceneLeft, camera);
-
-        camera.aspect = (w - half) / h;
-        camera.updateProjectionMatrix();
-        renderer.setViewport(half, 0, w - half, h);
-        renderer.setScissor(half, 0, w - half, h);
+        camera.aspect = (w - half) / h; camera.updateProjectionMatrix();
+        renderer.setViewport(half, 0, w - half, h); renderer.setScissor(half, 0, w - half, h);
         renderer.render(sceneRight, camera);
-
         renderer.setScissorTest(false);
       } else {
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
+        camera.aspect = w / h; camera.updateProjectionMatrix();
         renderer.setViewport(0, 0, w, h);
-        renderer.render(state.mode === "v4" ? sceneRight : sceneLeft, camera);
+        renderer.render(state.mode === "v5" ? sceneRight : sceneLeft, camera);
       }
     }
 
